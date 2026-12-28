@@ -172,7 +172,7 @@ async function route(req, env, url) {
   if ((m = p.match(/^\/s\/([a-z0-9-]+)$/)) && M === 'GET') {
     const d = await pageData(env, m[1]);
     if (!d) return html('<h1 style="font-family:system-ui;text-align:center;margin-top:20vh">Status page not found</h1>', 404);
-    return html(statusHtml(d), 200, { 'cache-control': 'public, max-age=30' });
+    return html(statusHtml(d), 200, { 'cache-control': 'no-cache' });
   }
   if ((m = p.match(/^\/api\/public\/status\/([a-z0-9-]+)$/)) && M === 'GET') {
     const d = await pageData(env, m[1]);
