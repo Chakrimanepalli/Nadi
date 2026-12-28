@@ -51,4 +51,6 @@ t.check('delete account', r.status === 200, r.data);
 
 r = await t.del(`/api/monitors/${bad}`);
 t.check('delete monitor', r.status === 200, r.data);
+r = await t.del("/api/me");
+t.check("test account removed", r.status === 200, r.status);
 t.summary();
