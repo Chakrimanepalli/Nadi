@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nadi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/s/*", "/__scheduled"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "nadi", "database_id": "0fff9cfb-8cf5-443f-8aa1-449fc9d781d6", "migrations_dir": "migrations" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "nadi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "migrate": "wrangler d1 migrations apply nadi --remote",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

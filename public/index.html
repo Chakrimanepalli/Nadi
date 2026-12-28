@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nadi · Uptime monitoring and status pages for Indian businesses</title>
+<meta name="description" content="Nadi checks your website every minute, alerts you on Slack, Discord or email when it goes down, and gives your customers a clean status page. Free plan, paid plans from ₹299 a month.">
+<meta property="og:title" content="Nadi · Uptime monitoring and status pages"><meta property="og:description" content="Know your site is down before your customers do."><meta name="theme-color" content="#120f1f">
+<link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/app.css">
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.nav{position:sticky;top:0;z-index:20;background:rgba(18,15,31,.85);backdrop-filter:blur(10px);border-bottom:1px solid #2a2640}
+header.nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
+header.nav a{color:#cfcbe6;font-weight:500;font-size:14px}
+header.nav .brand{color:#fff;font:700 20px var(--font-display);display:flex;gap:10px;align-items:center}
+.hero{background:var(--hero-bg);color:#fff;padding:90px 0 120px;overflow:hidden}
+.hero h1{color:#fff;font-size:clamp(36px,6vw,64px);max-width:780px;letter-spacing:-.035em}
+.hero p.lead{font-size:19px;color:#d9d4f5;max-width:600px}
+.pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:99px;font-size:13px;color:#e9e5ff;margin-bottom:22px}
+.mock{margin-top:56px;background:#fff;border-radius:18px;box-shadow:0 40px 100px -20px rgba(0,0,0,.6);color:var(--ink);padding:22px;max-width:860px}
+.mock .bar{display:flex;gap:2px;height:28px;margin:10px 0}.mock .bar i{flex:1;border-radius:3px;background:#10b981}
+section{padding:84px 0}section h2{font-size:clamp(28px,4vw,40px)}
+.feat .card{padding:24px}.feat .ic{width:42px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;color:var(--brand);margin-bottom:14px}
+.steps{counter-reset:s}.steps .card::before{counter-increment:s;content:counter(s);font:700 14px var(--font-display);width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;margin-bottom:12px}
+.cmp td,.cmp th{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+details{border-bottom:1px solid var(--line);padding:16px 0}summary{font-weight:600;cursor:pointer}
+footer{background:#120f1f;color:#a7a3bf;padding:40px 0;font-size:14px}footer a{color:#cfcbe6}
+@media(max-width:700px){header.nav .links{display:none}}
+</style></head><body>
+<header class="nav"><div class="wrap"><a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#7c3aed"/><path d="M5 17h5l3-8 5 14 3-6h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Nadi</a>
+<span class="links row" style="gap:22px"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></span><span class="spacer"></span>
+<a href="/app#/login">Log in</a><a class="btn btn-primary btn-sm" href="/app#/signup">Start free</a></div></header>
+<main>
+<div class="hero"><div class="wrap">
+  <span class="pill">● Checks run on Cloudflare's network in 300+ cities</span>
+  <h1>Know your site is down before your customers do.</h1>
+  <p class="lead">Nadi checks your website every minute, alerts you on Slack, Discord or email the moment it fails, and gives customers a status page they can trust. Built for Indian startups, agencies and online stores.</p>
+  <div class="row" style="margin-top:28px"><a class="btn btn-primary" style="height:48px;padding:0 22px;font-size:15px" href="/app#/signup">Start monitoring free</a><a class="btn" style="height:48px;color:#fff;border-color:rgba(255,255,255,.25)" href="#pricing">See pricing</a></div>
+  <p class="small" style="color:#a9a3cc;margin-top:14px">Free plan with 5 monitors. No card needed.</p>
+  <div class="mock" aria-hidden="true"><div class="row"><strong style="font:700 18px var(--font-display)">Acme Store status</strong><span class="spacer"></span><span class="badge ok"><i class="dot"></i>All systems operational</span></div>
+    <div style="margin-top:16px"><div class="row small"><strong>Website</strong><span class="spacer"></span><span class="muted">99.98% uptime</span></div><div class="bar"></div></div>
+    <div><div class="row small"><strong>Checkout API</strong><span class="spacer"></span><span class="muted">99.91% uptime</span></div><div class="bar" id="b2"></div></div></div>
+</div></div>
+
+<section id="features"><div class="wrap"><h2>Everything you need, nothing you don't</h2><p class="muted" style="max-width:620px">Big monitoring tools are priced in dollars and built for large teams. Nadi does the essentials well and charges in rupees.</p>
+<div class="grid g3 feat" style="margin-top:28px">
+  <div class="card"><div class="ic">⚡</div><h3>1-minute checks</h3><p class="muted">We request your site on schedule, measure response time and check the status code or a keyword on the page.</p></div>
+  <div class="card"><div class="ic">🔔</div><h3>Alerts where you work</h3><p class="muted">Slack, Discord, email or any webhook. We wait for two failed checks in a row, so you aren't woken up by a blip.</p></div>
+  <div class="card"><div class="ic">🌐</div><h3>Public status page</h3><p class="muted">A clean page with 90-day uptime bars and incident history. Share it with clients and cut "is it down?" messages.</p></div>
+  <div class="card"><div class="ic">📈</div><h3>Response-time history</h3><p class="muted">See how fast your site answers and spot slowdowns before they turn into outages.</p></div>
+  <div class="card"><div class="ic">🧾</div><h3>Incident log</h3><p class="muted">Every outage is recorded with its cause and how long it lasted, ready for client reports.</p></div>
+  <div class="card"><div class="ic">₹</div><h3>Pay in rupees with UPI</h3><p class="muted">Monthly plans paid by UPI, cards or netbanking. No dollar card, no forex fees.</p></div>
+</div></div></section>
+
+<section style="background:var(--surface)"><div class="wrap"><h2>Set up in two minutes</h2>
+<div class="grid g3 steps" style="margin-top:24px"><div class="card"><h3>Add your website</h3><p class="muted">Paste a link and choose how often to check.</p></div><div class="card"><h3>Pick where alerts go</h3><p class="muted">Add your email or a Slack or Discord webhook.</p></div><div class="card"><h3>Share your status page</h3><p class="muted">Publish a page at your own Nadi link and add it to your footer.</p></div></div></div></section>
+
+<section id="pricing"><div class="wrap"><h2>Simple pricing in rupees</h2><p class="muted">Start free. Upgrade when you need faster checks or more monitors.</p>
+<div class="grid g3" style="margin-top:28px">
+  <div class="card plan"><h3>Free</h3><div class="price">₹0</div><ul><li>5 monitors</li><li>Checks every 5 minutes</li><li>1 status page</li><li>Email and webhook alerts</li></ul><a class="btn btn-ghost" style="width:100%" href="/app#/signup">Start free</a></div>
+  <div class="card plan pop"><span class="badge ok" style="position:absolute;top:16px;right:16px">Most popular</span><h3>Pro</h3><div class="price">₹299<span class="small muted" style="font-weight:500"> /month</span></div><ul><li>30 monitors</li><li>Checks every minute</li><li>5 status pages</li><li>Keyword checks</li></ul><a class="btn btn-primary" style="width:100%" href="/app#/signup">Choose Pro</a></div>
+  <div class="card plan"><h3>Business</h3><div class="price">₹799<span class="small muted" style="font-weight:500"> /month</span></div><ul><li>100 monitors</li><li>Checks every minute</li><li>20 status pages</li><li>Client uptime reports</li></ul><a class="btn btn-ghost" style="width:100%" href="/app#/signup">Choose Business</a></div>
+</div>
+<div class="card" style="margin-top:28px"><h3>How Nadi compares</h3><div class="table-wrap"><table class="cmp" style="width:100%;border-collapse:collapse"><thead><tr><th></th><th>Nadi Pro</th><th>Typical US tool</th></tr></thead><tbody>
+<tr><td>Price</td><td>₹299 a month</td><td>$7 to $29 a month, billed in dollars</td></tr><tr><td>Pay by UPI</td><td>Yes</td><td>No</td></tr><tr><td>1-minute checks</td><td>Yes</td><td>Usually on paid plans</td></tr><tr><td>Status page included</td><td>Yes</td><td>Often a separate product</td></tr></tbody></table></div><p class="small muted">Competitor prices vary by plan; check their sites for current pricing.</p></div>
+</div></section>
+
+<section id="faq" style="background:var(--surface)"><div class="wrap" style="max-width:780px"><h2>Questions</h2>
+<details><summary>How does Nadi decide a site is down?</summary><p class="muted">Each check requests your link with a 10-second timeout. It fails if the site doesn't answer, answers with an error code, or is missing your keyword. After two failures in a row we mark it down and alert you.</p></details>
+<details><summary>Can I cancel any time?</summary><p class="muted">Yes. Plans are paid month by month. If you don't renew, your account moves back to the free plan.</p></details>
+<details><summary>Do you store my data in India?</summary><p class="muted">Nadi runs on Cloudflare's global network. We store only your account, monitor settings and check results.</p></details>
+<details><summary>Can I monitor an API, not just a website?</summary><p class="muted">Yes. Any public http or https link works, and you can set the exact status code you expect.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap row"><span>© <span id="y"></span> Nadi</span><span class="spacer"></span><a href="/app#/signup">Create account</a><a href="/app#/login">Log in</a></div></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();const b=document.querySelectorAll('.mock .bar');b.forEach((el,j)=>{el.innerHTML=Array.from({length:60},(_,i)=>`<i style="background:${(j===1&&i===41)?'#f59e0b':'#10b981'}"></i>`).join('')})</script>
+</body></html>
