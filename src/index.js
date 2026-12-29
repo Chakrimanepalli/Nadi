@@ -1,4 +1,4 @@
-import { makeHandler, json, err, html, esc, now, readJson, v, currentUser, rateLimit, slugify, HttpError, log } from './core.js';
+import { makeHandler, json, err, html, esc, now, readJson, v, currentUser, rateLimit, slugify, HttpError, log , emailEnabled, sendEmail } from './core.js';
 
 const PLANS = {
   free: { name: 'Free', price: 0, limits: { monitors: 5, min_interval: 5, pages: 1 }, features: ['5 monitors', 'Checks every 5 minutes', '1 public status page', 'Email and webhook alerts', '7 days of check history'] },
@@ -84,12 +84,7 @@ async function sendAlert(env, m, change, r) {
   const jobs = [];
   if (s?.webhook_url) jobs.push(fetch(s.webhook_url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, content: text, monitor: { id: m.id, name: m.name, url: m.url }, status: change }) }));
   const to = s?.email || u?.email;
-  if (to && env.RESEND_API_KEY && env.ALERT_FROM) {
-    jobs.push(fetch('https://api.resend.com/emails', {
-      method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.ALERT_FROM, to: [to], subject: text.slice(0, 120), text: `${text}\n\nTime: ${new Date().toUTCString()}\n\nManage alerts in your Nadi dashboard.` }),
-    }));
-  }
+  if (to && emailEnabled(env)) jobs.push(sendEmail(env, { fromName: 'Nadi', to, subject: text.slice(0, 120), text: `${text}\n\nTime: ${new Date().toUTCString()}\n\nManage alerts in your Nadi dashboard: https://nadi.c2cv.com/app` }));
   const res = await Promise.allSettled(jobs);
   log({ msg: 'alert', monitor: m.id, change, sent: res.filter((x) => x.status === 'fulfilled').length, total: jobs.length });
 }
@@ -275,7 +270,7 @@ async function route(req, env, url) {
   if (p === '/api/alerts' && M === 'GET') {
     const u = await auth(env, req);
     const s = await env.DB.prepare('SELECT email, webhook_url FROM alert_settings WHERE user_id = ?').bind(u.id).first();
-    return json({ email: s?.email || u.email, webhook_url: s?.webhook_url || '', email_enabled: !!(env.RESEND_API_KEY && env.ALERT_FROM) });
+    return json({ email: s?.email || u.email, webhook_url: s?.webhook_url || '', email_enabled: emailEnabled(env) });
   }
   if (p === '/api/alerts' && M === 'PUT') {
     const u = await auth(env, req);

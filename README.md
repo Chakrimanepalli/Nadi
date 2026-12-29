@@ -20,7 +20,7 @@ Nadi checks websites every 1–5 minutes, alerts by email or webhook (Slack, Dis
 | `ADMIN_EMAILS` | text | Comma list of emails that see the Admin page |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | secret | Paid plans (use `rzp_test_` keys first) |
 | `RAZORPAY_WEBHOOK_SECRET` | secret | Razorpay webhook at `/api/billing/webhook` |
-| `RESEND_API_KEY`, `ALERT_FROM` | secret / text | Alert emails (webhooks work without these) |
+| `RESEND_API_KEY` | secret | Emails, sent from alerts@c2cv.com (`ALERT_FROM` optional to change the sender) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | text / secret | Bot check on sign-up |
 
 Use secrets (not plain variables) for anything sensitive: plain variables are replaced on each deploy.
