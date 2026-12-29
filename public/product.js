@@ -110,12 +110,13 @@ window.PRODUCT = {
     const pick = (sel = []) => mons.monitors.length ? mons.monitors.map((m) => `<label class="row" style="font-weight:500"><input type="checkbox" name="mid" value="${m.id}" ${sel.includes(m.id) ? 'checked' : ''} style="width:auto"> ${A.esc(m.name)}</label>`).join('') : '<p class="small muted">Add a monitor first.</p>';
     el.innerHTML = `<div class="topbar"><h1>Status pages</h1><span class="badge">${d.pages.length} of ${d.limits.pages}</span><div class="spacer"></div><button class="btn btn-primary" id="np">+ New status page</button></div>
       ${d.pages.length ? `<div class="grid g2">${d.pages.map((p) => `<div class="card"><h3>${A.esc(p.title)}</h3><a class="mono small" href="/s/${p.slug}" target="_blank" rel="noopener">${location.host}/s/${p.slug}</a>
-        <p class="small muted">${JSON.parse(p.monitor_ids).length} monitors shown</p><div class="row"><a class="btn btn-ghost btn-sm" href="/s/${p.slug}" target="_blank" rel="noopener">Open</a><button class="btn btn-ghost btn-sm" data-edit="${p.id}">Edit</button><button class="btn btn-danger btn-sm" data-del="${p.id}">Delete</button></div></div>`).join('')}</div>`
+        <p class="small muted">${JSON.parse(p.monitor_ids).length} monitors shown</p><div class="row small" style="margin-bottom:8px"><img src="/badge/${p.slug}.svg" alt="Status badge" height="20"><button class="btn btn-ghost btn-sm" data-badge="${p.slug}">Copy badge code</button></div><div class="row"><a class="btn btn-ghost btn-sm" href="/s/${p.slug}" target="_blank" rel="noopener">Open</a><button class="btn btn-ghost btn-sm" data-edit="${p.id}">Edit</button><button class="btn btn-danger btn-sm" data-del="${p.id}">Delete</button></div></div>`).join('')}</div>`
         : `<div class="empty"><h3>No status page yet</h3><p>Share one link with customers so they can see your services are running.</p><button class="btn btn-primary" id="np2">Create a status page</button></div>`}`;
     const open = (pg) => A.modal(`<h3>${pg ? 'Edit' : 'New'} status page</h3><div id="pm"></div><form id="pf">
         <div class="field"><label for="pt">Title</label><input id="pt" name="title" required maxlength="80" value="${A.esc(pg?.title || '')}" placeholder="Acme status"></div>
         ${pg ? '' : `<div class="field"><label for="ps">Page address</label><div class="row" style="flex-wrap:nowrap"><span class="mono small muted">/s/</span><input id="ps" name="slug" pattern="[a-z0-9-]{3,40}" placeholder="acme"></div><div class="hint">Lowercase letters, numbers and dashes.</div></div>`}
         <div class="field"><label for="pd">Short description</label><input id="pd" name="description" maxlength="300" value="${A.esc(pg?.description || '')}"></div>
+        ${pg ? `<div class="field"><label for="pn">Notice for visitors (optional)</label><textarea id="pn" name="notice" rows="2" maxlength="1000" placeholder="Planned maintenance on Sunday 2 to 3 AM">${A.esc(pg.notice || '')}</textarea></div>` : ''}
         <div class="field"><label>Monitors to show</label>${pick(pg ? JSON.parse(pg.monitor_ids) : mons.monitors.map((m) => m.id))}</div>
         <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary">${pg ? 'Save' : 'Publish page'}</button></div></form>`,
       (m, close) => { m.querySelector('#pf').onsubmit = async (e) => {
@@ -123,6 +124,7 @@ window.PRODUCT = {
         try { await A.api(pg ? `/api/pages/${pg.id}` : '/api/pages', { method: pg ? 'PATCH' : 'POST', body: f }); close(); A.toast(pg ? 'Saved' : 'Status page published'); V.pages(el, A); } catch (er) { m.querySelector('#pm').innerHTML = A.errorBox(er); }
       }; });
     el.querySelector('#np').onclick = () => open();
+    el.querySelectorAll('[data-badge]').forEach((b) => b.onclick = async () => { await navigator.clipboard.writeText(`<a href="${location.origin}/s/${b.dataset.badge}"><img src="${location.origin}/badge/${b.dataset.badge}.svg" alt="Service status"></a>`); A.toast('Badge code copied'); });
     el.querySelector('#np2')?.addEventListener('click', () => open());
     el.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => open(d.pages.find((p) => p.id == b.dataset.edit)));
     el.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { if (!confirm('Delete this status page?')) return; await A.api(`/api/pages/${b.dataset.del}`, { method: 'DELETE' }); A.toast('Deleted'); V.pages(el, A); });

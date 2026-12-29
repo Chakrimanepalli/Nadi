@@ -1,7 +1,7 @@
 import { makeHandler, json, err, html, esc, now, readJson, v, currentUser, rateLimit, slugify, HttpError, log , emailEnabled, sendEmail } from './core.js';
 
 const PLANS = {
-  free: { name: 'Free', price: 0, limits: { monitors: 5, min_interval: 5, pages: 1 }, features: ['5 monitors', 'Checks every 5 minutes', '1 public status page', 'Email and webhook alerts', '7 days of check history'] },
+  free: { name: 'Free', price: 0, limits: { monitors: 5, min_interval: 5, pages: 1 }, features: ['5 monitors', 'Checks every 5 minutes', '1 public status page', 'Email and webhook alerts', '7 days of check history', 'Status badge for your site', 'Notices on your status page'] },
   pro: { name: 'Pro', price: 299, popular: true, limits: { monitors: 30, min_interval: 1, pages: 5 }, features: ['30 monitors', 'Checks every minute', '5 status pages', 'Keyword checks', 'Priority support'] },
   business: { name: 'Business', price: 799, limits: { monitors: 100, min_interval: 1, pages: 20 }, features: ['100 monitors', 'Checks every minute', '20 status pages', 'Everything in Pro', 'Uptime reports for clients'] },
 };
@@ -152,6 +152,7 @@ h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}.b{border-radius:14px;pad
 @media(max-width:600px){.bars i:nth-child(-n+45){display:none}}</style></head><body><div class="w">
 <h1>${esc(d.page.title)}</h1><div class="m">${esc(d.page.description || '')}</div>
 <div class="b" role="status">${banner[0]}</div>
+${d.page.notice ? `<div class="c" style="border-left:4px solid #7c3aed"><strong>Update from the team</strong><div style="white-space:pre-line;margin-top:4px">${esc(d.page.notice)}</div></div>` : ''}
 ${d.monitors.map((m) => `<div class="c"><div class="r"><strong>${esc(m.name)}</strong><span class="s" style="color:${m.status === 'up' ? '#059669' : m.status === 'down' ? '#dc2626' : '#64748b'}">${m.status === 'up' ? 'Operational' : m.status === 'down' ? 'Down' : 'Pending'}</span></div>
 <div class="bars" aria-label="Uptime for the last 90 days">${m.days.map((x) => `<i title="${x.day}: ${x.pct === null ? 'no data' : x.pct + '%'}" style="background:${color(x.pct)}"></i>`).join('')}</div>
 <div class="r m"><span>90 days ago</span><span>${m.uptime === null ? 'No data yet' : m.uptime + '% uptime'}</span><span>Today</span></div></div>`).join('')}
@@ -168,6 +169,16 @@ async function route(req, env, url) {
     const d = await pageData(env, m[1]);
     if (!d) return html('<h1 style="font-family:system-ui;text-align:center;margin-top:20vh">Status page not found</h1>', 404);
     return html(statusHtml(d), 200, { 'cache-control': 'no-cache' });
+  }
+  if ((m = p.match(/^\/badge\/([a-z0-9-]+)\.svg$/)) && M === 'GET') {
+    const d = await pageData(env, m[1]);
+    if (!d) return new Response('Not found', { status: 404 });
+    const down = d.monitors.some((x) => x.status === 'down');
+    const ups = d.monitors.map((x) => x.uptime).filter((x) => x !== null);
+    const label = down ? 'down' : ups.length ? `${(ups.reduce((a, x) => a + x, 0) / ups.length).toFixed(2)}% up` : 'operational';
+    const col = down ? '#dc2626' : '#059669', w = 52 + label.length * 7;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="status: ${label}"><rect width="46" height="20" rx="3" fill="#334155"/><rect x="46" width="${w - 46}" height="20" rx="3" fill="${col}"/><rect x="43" width="6" height="20" fill="${col}"/><g fill="#fff" font-family="Verdana,sans-serif" font-size="11"><text x="7" y="14">status</text><text x="52" y="14">${label}</text></g></svg>`;
+    return new Response(svg, { headers: { 'content-type': 'image/svg+xml', 'cache-control': 'max-age=60', 'access-control-allow-origin': '*' } });
   }
   if ((m = p.match(/^\/api\/public\/status\/([a-z0-9-]+)$/)) && M === 'GET') {
     const d = await pageData(env, m[1]);
@@ -261,8 +272,8 @@ async function route(req, env, url) {
     if (!pg) return err(404, 'Status page not found');
     if (M === 'PATCH') {
       const b = await readJson(req);
-      await env.DB.prepare('UPDATE status_pages SET title = ?, description = ?, monitor_ids = ? WHERE id = ?')
-        .bind(v.str(b.title ?? pg.title, 'Title', 1, 80), v.optStr(b.description ?? pg.description, 300), JSON.stringify(b.monitor_ids ? await validIds(env, u, b.monitor_ids) : JSON.parse(pg.monitor_ids)), pg.id).run();
+      await env.DB.prepare('UPDATE status_pages SET title = ?, description = ?, notice = ?, monitor_ids = ? WHERE id = ?')
+        .bind(v.str(b.title ?? pg.title, 'Title', 1, 80), v.optStr(b.description ?? pg.description, 300), b.notice === undefined ? pg.notice : v.optStr(b.notice, 1000) || null, JSON.stringify(b.monitor_ids ? await validIds(env, u, b.monitor_ids) : JSON.parse(pg.monitor_ids)), pg.id).run();
       return json({ ok: true });
     }
     if (M === 'DELETE') { await env.DB.prepare('DELETE FROM status_pages WHERE id = ?').bind(pg.id).run(); return json({ ok: true }); }
